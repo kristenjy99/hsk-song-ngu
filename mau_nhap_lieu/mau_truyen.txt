@@ -1,0 +1,37 @@
+﻿// Dòng bắt đầu bằng // là chú thích, app bỏ qua.
+// Một file có thể chứa nhiều truyện: mỗi truyện bắt đầu bằng một dòng @TRUYEN.
+// Có 2 cách khai báo nội dung truyện: @CAU (ghép tay từng câu, chính xác nhất) hoặc @TRUNG + @VIET (app tự tách câu).
+
+@TRUYEN
+cap: 1
+tieu_de_cn: 我的早上
+tieu_de_vn: Buổi sáng của tôi
+
+@TUVUNG
+// 词 | pinyin | nghĩa   (không bắt buộc; bỏ trống thì app tự gợi ý từ kho từ vựng)
+早上 | zǎoshang | buổi sáng
+起床 | qǐchuáng | thức dậy
+喝 | hē | uống
+咖啡 | kāfēi | cà phê
+
+@NGUPHAP
+// mỗi dòng một mẫu (không bắt buộc; bỏ trống thì app tự nhận diện)
+了 biểu thị hành động hoàn thành
+想 + động từ: muốn làm gì
+
+@CAU
+// 中文 || Tiếng Việt || ghi chú (cột ghi chú không bắt buộc)
+我每天早上七点起床。 || Mỗi sáng tôi thức dậy lúc bảy giờ.
+起床以后，我想喝咖啡。 || Thức dậy xong, tôi muốn uống cà phê. || 想 + động từ = muốn làm gì
+今天我喝了两杯咖啡。 || Hôm nay tôi đã uống hai ly cà phê. || 了 sau động từ = hoàn thành
+
+@TRUYEN
+cap: 2
+tieu_de_cn: 下雨了
+tieu_de_vn: Trời mưa rồi
+
+@TRUNG
+今天下雨了。我没有带伞。同事说：“我的伞很大，我们一起走吧。”
+
+@VIET
+Hôm nay trời mưa rồi. Tôi không mang ô. Đồng nghiệp nói: “Ô của tôi rất to, chúng ta đi cùng nhau nhé.”

@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HSK Song Ngữ — 50 Truyện Luyện Dịch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ---- Design plan ----
+   Palette: cool paper + deep jade ink, muted vermillion accent for actions/reveal.
+   Fonts: Noto Serif SC (Chinese story text) + Be Vietnam Pro (UI + Vietnamese, full diacritic support).
+   Layout: fixed left rail (level tabs + story list) / scrollable right reading pane, stacks on phone width.
+*/
+:root{
+  --bg: #eef1ec;
+  --panel: #ffffff;
+  --panel-2: #e4e8e1;
+  --ink: #1d2b24;
+  --ink-soft: #4b5b52;
+  --border: #d3d9cd;
+  --jade: #2f6f5e;
+  --jade-deep: #1f4e41;
+  --vermillion: #b5533c;
+  --vermillion-soft: #f1e0da;
+  --chip-bg: #dde7e0;
+  --hl-bg: #fdf0a8;
+  --hl-bg-strong: #fbe370;
+  --font-display: 'Noto Serif SC', 'Songti SC', serif;
+  --font-ui: 'Be Vietnam Pro', 'Segoe UI', sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121a16;
+    --panel:#17221d;
+    --panel-2:#1c2a23;
+    --ink:#e7ece7;
+    --ink-soft:#a9bdb2;
+    --border:#2a3a32;
+    --jade:#5fae98;
+    --jade-deep:#8fd0bc;
+    --vermillion:#d98669;
+    --vermillion-soft:#2c2420;
+    --chip-bg:#1f2f28;
+    --hl-bg:#5a4a16;
+    --hl-bg-strong:#75611e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121a16;
+  --panel:#17221d;
+  --panel-2:#1c2a23;
+  --ink:#e7ece7;
+  --ink-soft:#a9bdb2;
+  --border:#2a3a32;
+  --jade:#5fae98;
+  --jade-deep:#8fd0bc;
+  --vermillion:#d98669;
+  --vermillion-soft:#2c2420;
+  --chip-bg:#1f2f28;
+  --hl-bg:#5a4a16;
+  --hl-bg-strong:#75611e;
+  color-scheme: dark;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font-ui);
+  display:flex;
+  flex-direction:column;
+}
+a{color:var(--jade);}
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:14px 20px;
+  border-bottom:1px solid var(--border);
+  background:var(--panel);
+  flex-wrap:wrap;
+}
+.brand{
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+}
+.brand .cn{font-family:var(--font-display); font-weight:700; font-size:1.3rem; color:var(--jade-deep);}
+.brand .vn{font-size:.85rem; color:var(--ink-soft);}
+.levels{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.level-btn{
+  border:1px solid var(--border);
+  background:var(--panel-2);
+  color:var(--ink);
+  padding:7px 14px;
+  border-radius:999px;
+  font-family:var(--font-ui);
+  font-weight:600;
+  font-size:.82rem;
+  cursor:pointer;
+  transition:background .15s, color .15s, border-color .15s;
+}
+.level-btn:hover{border-color:var(--jade);}
+.level-btn.active{background:var(--jade); border-color:var(--jade); color:#fff;}
+.app{
+  flex:1;
+  display:flex;
+  min-height:0;
+  width:100%;
+}
+.sidebar{
+  width:280px;
+  flex:0 0 auto;
+  border-right:1px solid var(--border);
+  background:var(--panel);
+  overflow-y:auto;
+  padding:14px;
+}
+.sidebar h2{
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:var(--ink-soft);
+  margin:6px 4px 10px;
+}
+.story-item{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  width:100%;
+  text-align:left;
+  border:1px solid transparent;
+  background:transparent;
+  border-radius:10px;
+  padding:10px 12px;
+  margin-bottom:4px;
+  cursor:pointer;
+  color:var(--ink);
+  font-family:var(--font-ui);
+}
+.story-item:hover{background:var(--panel-2);}
+.story-item.active{background:var(--chip-bg); border-color:var(--jade);}
+.story-item .idx{font-size:.72rem; color:var(--jade); font-weight:700;}
+.story-item .title-cn{font-family:var(--font-display); font-size:1rem; font-weight:600;}
+.story-item .title-vn{font-size:.78rem; color:var(--ink-soft);}
+main{
+  flex:1;
+  overflow-y:auto;
+  padding:26px 32px 60px;
+}
+.story-header{
+  max-width:760px;
+  margin:0 auto 18px;
+}
+.story-header .eyebrow{
+  font-size:.75rem;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--vermillion);
+  margin-bottom:6px;
+}
+.story-header h1{
+  font-family:var(--font-display);
+  font-size:1.9rem;
+  margin:0 0 4px;
+  text-wrap:balance;
+}
+.story-header .subtitle{color:var(--ink-soft); font-size:1.02rem; margin:0 0 16px;}
+.panel-block{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:16px 18px;
+  margin-bottom:14px;
+}
+.panel-block h3{
+  margin:0 0 10px;
+  font-size:.82rem;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  color:var(--jade-deep);
+}
+.vocab-list{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.vocab-chip{
+  background:var(--chip-bg);
+  border-radius:8px;
+  padding:6px 10px;
+  font-size:.86rem;
+  display:flex;
+  gap:6px;
+  align-items:baseline;
+}
+.vocab-chip .w{font-family:var(--font-display); font-weight:600;}
+.vocab-chip .py{color:var(--jade); font-style:italic; font-size:.78rem;}
+.vocab-chip .mean{color:var(--ink-soft);}
+.grammar-list{margin:0; padding-left:20px; font-size:.9rem; color:var(--ink);}
+.grammar-list li{margin-bottom:4px;}
+.toolbar{
+  max-width:760px;
+  margin:0 auto 10px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+.btn{
+  border:1px solid var(--border);
+  background:var(--panel);
+  color:var(--ink);
+  padding:8px 14px;
+  border-radius:8px;
+  font-family:var(--font-ui);
+  font-weight:600;
+  font-size:.84rem;
+  cursor:pointer;
+}
+.btn.primary{background:var(--jade); border-color:var(--jade); color:#fff;}
+.btn.ghost{background:transparent;}
+.btn:hover{border-color:var(--jade);}
+.btn.danger{background:var(--vermillion); border-color:var(--vermillion); color:#fff;}
+.coverage-stats{
+  display:flex;
+  flex-wrap:wrap;
+  gap:22px;
+  margin-bottom:10px;
+}
+.coverage-stat{display:flex; flex-direction:column; gap:2px;}
+.coverage-stat .num{font-size:1.3rem; font-weight:700; color:var(--jade-deep);}
+.coverage-stat .label{font-size:.76rem; color:var(--ink-soft); max-width:180px;}
+.coverage-stat.warn .num{color:var(--vermillion);}
+.coverage-note{margin:0; font-size:.82rem; color:var(--ink-soft);}
+.compare-wrap{
+  max-width:1180px;
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+  align-items:stretch;
+  height:65vh;
+  min-height:420px;
+}
+.compare-wrap.with-ref{grid-template-columns:1fr 1fr 1fr;}
+.compare-wrap .ref-col{display:none;}
+.compare-wrap.with-ref .ref-col{display:flex;}
+.compare-col{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:18px 22px;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  overflow:hidden;
+}
+.compare-col h3{
+  flex:0 0 auto;
+  margin:0 0 12px;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  color:var(--jade-deep);
+}
+.story-text{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  padding-right:8px;
+  line-height:1.95;
+}
+.story-text p{margin:0 0 .55em;}
+.story-text p:last-child{margin-bottom:0;}
+.story-text.cn{
+  font-family:var(--font-display);
+  font-size:1.16rem;
+  color:var(--ink);
+}
+.story-text.cn p{text-indent:2em;}
+.story-text.vn{
+  font-size:1rem;
+  color:var(--ink);
+}
+.story-text.vn p{text-indent:1.6em;}
+.sent{
+  cursor:pointer;
+  border-radius:3px;
+  transition:background .12s;
+}
+.sent:hover, .sent.active{background:var(--chip-bg);}
+.sent.highlighted{background:var(--hl-bg);}
+.sent.highlighted:hover, .sent.highlighted.active{background:var(--hl-bg-strong);}
+.sent.underlined{text-decoration:underline; text-decoration-color:var(--vermillion); text-decoration-thickness:2px; text-underline-offset:3px;}
+.comment-badge{
+  font-size:.72rem;
+  cursor:pointer;
+  margin-left:1px;
+  user-select:none;
+}
+.sent-popover{
+  position:fixed;
+  z-index:50;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:12px 14px;
+  box-shadow:0 10px 28px rgba(0,0,0,.2);
+  width:280px;
+  font-family:var(--font-ui);
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.pop-btn{
+  border:1px solid var(--border);
+  background:var(--panel-2);
+  color:var(--ink);
+  padding:7px 10px;
+  border-radius:8px;
+  font-size:.82rem;
+  font-weight:600;
+  cursor:pointer;
+  text-align:left;
+  font-family:var(--font-ui);
+}
+.pop-btn:hover{border-color:var(--jade);}
+.pop-btn.active{background:var(--jade); border-color:var(--jade); color:#fff;}
+.pop-actions-row{display:flex; gap:8px;}
+.pop-actions-row .pop-btn{flex:1;}
+.pop-note-text{
+  font-size:.86rem;
+  line-height:1.6;
+  background:var(--chip-bg);
+  border-left:3px solid var(--jade);
+  padding:8px 10px;
+  border-radius:6px;
+  white-space:pre-wrap;
+}
+.pop-note-empty{font-size:.8rem; color:var(--ink-soft);}
+.pop-comment-preview{
+  font-size:.84rem;
+  background:var(--chip-bg);
+  padding:7px 9px;
+  border-radius:6px;
+  white-space:pre-wrap;
+}
+.pop-comment-input{
+  width:100%;
+  min-height:70px;
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:7px 9px;
+  font-family:var(--font-ui);
+  font-size:.86rem;
+  background:var(--bg);
+  color:var(--ink);
+  resize:vertical;
+}
+.pop-comment-actions{display:flex; gap:8px;}
+.btn.small{padding:5px 10px; font-size:.78rem;}
+.pop-close{
+  align-self:flex-end;
+  background:transparent;
+  border:none;
+  color:var(--ink-soft);
+  font-size:.76rem;
+  cursor:pointer;
+  text-decoration:underline;
+  padding:2px 4px;
+}
+textarea.user-textarea{
+  flex:1 1 auto;
+  min-height:0;
+  width:100%;
+  resize:none;
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:12px 14px;
+  font-family:var(--font-ui);
+  font-size:1rem;
+  line-height:1.8;
+  background:var(--bg);
+  color:var(--ink);
+  overflow-y:auto;
+}
+textarea.user-textarea:focus{outline:2px solid var(--jade); outline-offset:1px;}
+.pop-gram{font-size:.84rem;line-height:1.6;background:var(--chip-bg);border-left:3px solid var(--jade);padding:8px 10px;border-radius:6px;max-height:260px;overflow-y:auto;}
+.pop-gram .g{margin-bottom:8px;} .pop-gram .g:last-child{margin-bottom:0;}
+.lvl{display:inline-block;font-size:.68rem;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--jade);color:#fff;margin-left:4px;}
+.lvl.bad{background:var(--vermillion);}
+.warn-line{color:var(--vermillion);font-size:.78rem;font-weight:600;}
+.user-review{display:none;flex:1 1 auto;min-height:0;overflow-y:auto;line-height:2;font-size:1rem;padding-right:6px;}
+.user-col.reviewing .user-review{display:block;}
+.user-col.reviewing textarea.user-textarea{display:none;}
+.review-hint{font-size:.76rem;color:var(--ink-soft);margin:0 0 8px;}
+footer.appfoot{
+  text-align:center;
+  color:var(--ink-soft);
+  font-size:.78rem;
+  padding:18px 0 36px;
+}
+@media (max-width: 760px){
+  .app{flex-direction:column;}
+  .sidebar{width:100%; max-height:40vh; border-right:none; border-bottom:1px solid var(--border);}
+  main{padding:20px 14px 48px;}
+  .compare-wrap, .compare-wrap.with-ref{grid-template-columns:1fr; height:auto;}
+  .compare-col{padding:14px 16px; height:48vh; min-height:280px;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <span class="cn">汉语故事</span>
+    <span class="vn">HSK Song Ngữ · Đọc đối chiếu song ngữ</span>
+  </div>
+  <div class="levels" id="levelTabs"></div>
+</div>
+
+<div class="app">
+  <aside class="sidebar">
+    <h2 id="sidebarLabel">Truyện — HSK 1</h2>
+    <div id="storyList"></div>
+  </aside>
+
+  <main id="mainContent"></main>
+</div>
+
+<script src="data_hsk1.js"></script>
+<script src="data_hsk2.js"></script>
+<script src="data_hsk3.js"></script>
+<script src="data_hsk4.js"></script>
+<script src="data_hsk5.js"></script>
+<script src="data_patch.js"></script>
+<script src="grammar_rules.js"></script>
+<script src="import_tools.js"></script>
+<script src="custom_ui.js"></script>
+
+<script>
+(function(){
+  var state = { level: 1, storyIndex: 0 };
+
+  function storageGet(key, fallback){
+    try{
+      var v = localStorage.getItem(key);
+      return v === null ? fallback : JSON.parse(v);
+    }catch(e){ return fallback; }
+  }
+  function storageSet(key, value){
+    try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){ /* ignore */ }
+  }
+
+  function currentStories(){ return (window.HSK_DATA && window.HSK_DATA[state.level]) || []; }
+  function currentStory(){ return currentStories()[state.storyIndex]; }
+
+  function buildLevelTabs(){
+    var wrap = document.getElementById('levelTabs');
+    wrap.innerHTML = '';
+    for (var lvl=1; lvl<=5; lvl++){
+      var btn = document.createElement('button');
+      btn.className = 'level-btn' + (lvl===state.level ? ' active' : '');
+      btn.textContent = 'HSK ' + lvl;
+      btn.onclick = (function(l){ return function(){ selectLevel(l); }; })(lvl);
+      wrap.appendChild(btn);
+    }
+  }
+
+  function selectLevel(lvl){
+    state.level = lvl;
+    state.storyIndex = 0;
+    storageSet('hsk-last-level', lvl);
+    buildLevelTabs();
+    buildSidebar();
+    renderStory();
+  }
+
+  function buildSidebar(){
+    document.getElementById('sidebarLabel').textContent = 'Truyện — HSK ' + state.level;
+    var list = document.getElementById('storyList');
+    list.innerHTML = '';
+    var stories = currentStories();
+    stories.forEach(function(story, idx){
+      var item = document.createElement('button');
+      item.className = 'story-item' + (idx===state.storyIndex ? ' active' : '');
+      item.setAttribute('data-idx', idx);
+      item.innerHTML =
+        '<span class="idx">Bài ' + (idx+1) + (story.custom ? ' ★ của bạn' : '') + '</span>' +
+        '<span class="title-cn">' + story.title_cn + '</span>' +
+        '<span class="title-vn">' + story.title_vn + '</span>';
+      item.onclick = function(){
+        state.storyIndex = parseInt(this.getAttribute('data-idx'), 10);
+        buildSidebar();
+        renderStory();
+      };
+      list.appendChild(item);
+    });
+  }
+
+  // Groups sentences into paragraphs so the story reads like real prose:
+  // each spoken line (“…” or 「…」) gets its own paragraph the way Chinese
+  // fiction is typeset, narration sentences are bundled a few at a time.
+  // The same grouping (by sentence index) is applied to both languages so
+  // the two columns stay aligned paragraph-for-paragraph.
+  function buildParagraphsHtml(sentences, lang){
+    var groups = [];
+    var current = [];
+    var narrationRun = 0;
+    sentences.forEach(function(s, i){
+      var isDialogue = /[“「]/.test(s.cn);
+      if (isDialogue){
+        if (current.length){ groups.push(current); current = []; narrationRun = 0; }
+        groups.push([i]);
+      } else {
+        current.push(i);
+        narrationRun++;
+        if (narrationRun >= 3){ groups.push(current); current = []; narrationRun = 0; }
+      }
+    });
+    if (current.length) groups.push(current);
+
+    return groups.map(function(idxs){
+      var inner = idxs.map(function(i){
+        var text = lang === 'cn' ? sentences[i].cn : sentences[i].vn;
+        return '<span class="sent" data-idx="' + i + '" data-col="' + lang + '">' + text + '</span>';
+      }).join(lang === 'cn' ? '' : ' ');
+      return '<p>' + inner + '</p>';
+    }).join('');
+  }
+
+  // --- translation self-check helpers ---
+
+  function stripDiacritics(str){
+    return String(str)
+      .normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/đ/g, 'd').replace(/Đ/g, 'D');
+  }
+
+  function computeCoverage(story, userText){
+    userText = userText || '';
+    var normUser = stripDiacritics(userText).toLowerCase();
+
+    var vocabTotal = story.vocab.length;
+    var vocabHit = 0;
+    story.vocab.forEach(function(v){
+      var gloss = v[2] || '';
+      var alts = gloss.split(/[,;\/]|\s-\s/).map(function(t){ return t.trim(); }).filter(Boolean);
+      var hit = alts.some(function(t){
+        var nt = stripDiacritics(t).toLowerCase();
+        return nt.length > 0 && normUser.indexOf(nt) !== -1;
+      });
+      if (hit) vocabHit++;
+    });
+
+    var userSentCount = userText.split(/[.!?…]+/).map(function(s){ return s.trim(); }).filter(Boolean).length;
+    var refSentCount = story.sentences.length;
+
+    var refVnText = story.sentences.map(function(s){ return s.vn; }).join(' ');
+    var lenRatio = refVnText.length ? Math.min(1, userText.trim().length / refVnText.length) : 0;
+
+    return { vocabHit: vocabHit, vocabTotal: vocabTotal, userSentCount: userSentCount, refSentCount: refSentCount, lenRatio: lenRatio };
+  }
+
+  function renderCoverage(story){
+    var block = document.getElementById('coverageBlock');
+    if (!block) return;
+    var ta = document.getElementById('userTranslation');
+    var userText = ta ? ta.value : '';
+    var c = computeCoverage(story, userText);
+    var vocabPct = c.vocabTotal ? Math.round(c.vocabHit / c.vocabTotal * 100) : 0;
+    var lenPct = Math.round(c.lenRatio * 100);
+    var warnLen = lenPct < 50 && userText.trim().length > 0;
+    block.innerHTML =
+      '<h3>Độ bao phủ (đo tự động, cục bộ)</h3>' +
+      '<div class="coverage-stats">' +
+        '<div class="coverage-stat"><span class="num">' + c.vocabHit + '/' + c.vocabTotal + '</span><span class="label">từ vựng trọng tâm xuất hiện (' + vocabPct + '%)</span></div>' +
+        '<div class="coverage-stat"><span class="num">' + c.userSentCount + '/' + c.refSentCount + '</span><span class="label">câu bạn đã viết / câu gốc</span></div>' +
+        '<div class="coverage-stat' + (warnLen ? ' warn' : '') + '"><span class="num">' + lenPct + '%</span><span class="label">độ dài so với bản dịch mẫu</span></div>' +
+      '</div>' +
+      '<p class="coverage-note">Đây chỉ là chỉ số trùng khớp từ khoá và độ dài, không đánh giá ngữ pháp hay ý nghĩa.</p>';
+  }
+
+  // --- sentence annotations: highlight / underline / comment, plus per-sentence grammar notes ---
+
+  function annotationKey(story){ return 'hsk-annotations::' + story.id; }
+  function getAnnotations(story){ return storageGet(annotationKey(story), {}); }
+
+  function clearAnnotationUi(main){
+    main.querySelectorAll('.comment-badge').forEach(function(b){ b.remove(); });
+    main.querySelectorAll('.sent').forEach(function(el){ el.classList.remove('highlighted', 'underlined'); });
+  }
+
+  function applyAnnotations(main, story){
+    if (!main) return;
+    clearAnnotationUi(main);
+    var anns = getAnnotations(story);
+    main.querySelectorAll('.sent').forEach(function(el){
+      var idx = el.getAttribute('data-idx'), col = el.getAttribute('data-col');
+      var ann = anns[col + ':' + idx];
+      if (!ann) return;
+      if (ann.highlight) el.classList.add('highlighted');
+      if (ann.underline) el.classList.add('underlined');
+      if (ann.comment){
+        var badge = document.createElement('sup');
+        badge.className = 'comment-badge';
+        badge.textContent = '💬';
+        badge.addEventListener('click', function(ev){ ev.stopPropagation(); showAnnotationPopover(el, story); });
+        el.insertAdjacentElement('afterend', badge);
+      }
+    });
+  }
+
+  function closeAnyOpenPopover(){
+    var p = document.querySelector('.sent-popover');
+    if (p) p.remove();
+  }
+
+  function positionPopover(pop, el){
+    var rect = el.getBoundingClientRect();
+    var popRect = pop.getBoundingClientRect();
+    var top = rect.bottom + 6;
+    var left = rect.left;
+    var maxLeft = window.innerWidth - popRect.width - 8;
+    if (left > maxLeft) left = Math.max(8, maxLeft);
+    if (top + popRect.height > window.innerHeight - 8){
+      top = rect.top - popRect.height - 6;
+      if (top < 8) top = 8;
+    }
+    pop.style.top = top + 'px';
+    pop.style.left = left + 'px';
+  }
+
+  function showAnnotationPopover(el, story){
+    closeAnyOpenPopover();
+    var idx = el.getAttribute('data-idx');
+    var col = el.getAttribute('data-col');
+    var key = col + ':' + idx;
+    var isUser = (col === 'user');
+    var noteText = '';
+    if (!isUser){
+      var sObj = story.sentences[idx] || {};
+      var found = (window.HSK_GRAMMAR ? window.HSK_GRAMMAR.analyze(sObj.cn || '') : []);
+      var g = '';
+      if (sObj.note) g += '<div class="g">' + escapeHtml(sObj.note) + '</div>';
+      found.forEach(function(f){
+        var over = f.lvl > story.level;
+        g += '<div class="g"><b>' + escapeHtml(f.name) + '</b><span class="lvl' + (over ? ' bad' : '') + '">HSK ' + f.lvl + '</span><br>' + escapeHtml(f.exp) +
+          (over ? '<div class="warn-line">⚠ Mẫu này thuộc HSK ' + f.lvl + ', cao hơn cấp HSK ' + story.level + ' của bài.</div>' : '') + '</div>';
+      });
+      var myWords = (window.HSK_CUSTOM ? window.HSK_CUSTOM.vocabIn(sObj.cn || '') : []);
+      if (!found.length && !sObj.note && !myWords.length) g = '<div class="g">Câu cơ bản: cấu trúc Chủ ngữ + Vị ngữ (+ Tân ngữ), không có mẫu ngữ pháp đặc biệt cần ghi chú.</div>';
+      if (myWords.length){
+        g += '<div class="g"><b>Từ vựng trong kho của bạn</b><br>' + myWords.map(function(v){
+          return escapeHtml(v.w) + (v.py ? ' (' + escapeHtml(v.py) + ')' : '') + ': ' + escapeHtml(v.vn);
+        }).join('<br>') + '</div>';
+      }
+      noteText = g;
+    }
+    var local = { showNote: false, editingComment: false };
+
+    var pop = document.createElement('div');
+    pop.className = 'sent-popover';
+    pop.addEventListener('click', function(ev){ ev.stopPropagation(); });
+    document.body.appendChild(pop);
+
+    function currentAnn(){
+      var anns = getAnnotations(story);
+      return anns[key] || {};
+    }
+    function saveAnn(patch){
+      var anns = getAnnotations(story);
+      anns[key] = Object.assign({}, anns[key] || {}, patch);
+      storageSet(annotationKey(story), anns);
+      applyAnnotations(document.getElementById('mainContent'), story);
+    }
+
+    function render(){
+      var ann = currentAnn();
+      var html = '';
+      if (noteText){
+        html += '<button class="pop-btn" data-action="toggle-note">' + (local.showNote ? 'Ẩn giải thích ngữ pháp' : 'Xem giải thích ngữ pháp') + '</button>';
+        if (local.showNote) html += '<div class="pop-gram">' + noteText + '</div>';
+      }
+      html += '<div class="pop-actions-row">' +
+        '<button class="pop-btn' + (ann.highlight ? ' active' : '') + '" data-action="toggle-highlight">' + (ann.highlight ? 'Bỏ tô vàng' : 'Tô vàng') + '</button>' +
+        '<button class="pop-btn' + (ann.underline ? ' active' : '') + '" data-action="toggle-underline">' + (ann.underline ? 'Bỏ gạch chân' : 'Gạch chân') + '</button>' +
+      '</div>';
+      if (!local.editingComment){
+        html += '<button class="pop-btn" data-action="edit-comment">' + (ann.comment ? 'Sửa ghi chú' : 'Thêm ghi chú') + '</button>';
+        if (ann.comment) html += '<div class="pop-comment-preview">' + escapeHtml(ann.comment) + '</div>';
+      } else {
+        html += '<textarea class="pop-comment-input">' + escapeHtml(ann.comment || '') + '</textarea>' +
+          '<div class="pop-comment-actions">' +
+            '<button class="btn primary small" data-action="save-comment">Lưu ghi chú</button>' +
+            '<button class="btn ghost small" data-action="cancel-comment">Huỷ</button>' +
+          '</div>';
+      }
+      html += '<button class="pop-close" data-action="close">Đóng</button>';
+      pop.innerHTML = html;
+      positionPopover(pop, el);
+
+      var toggleNoteBtn = pop.querySelector('[data-action="toggle-note"]');
+      if (toggleNoteBtn) toggleNoteBtn.addEventListener('click', function(){ local.showNote = !local.showNote; render(); });
+      pop.querySelector('[data-action="toggle-highlight"]').addEventListener('click', function(){ saveAnn({ highlight: !currentAnn().highlight }); render(); });
+      pop.querySelector('[data-action="toggle-underline"]').addEventListener('click', function(){ saveAnn({ underline: !currentAnn().underline }); render(); });
+      var editBtn = pop.querySelector('[data-action="edit-comment"]');
+      if (editBtn) editBtn.addEventListener('click', function(){ local.editingComment = true; render(); });
+      var saveBtn = pop.querySelector('[data-action="save-comment"]');
+      if (saveBtn) saveBtn.addEventListener('click', function(){
+        var val = pop.querySelector('.pop-comment-input').value;
+        saveAnn({ comment: val });
+        local.editingComment = false;
+        render();
+      });
+      var cancelBtn = pop.querySelector('[data-action="cancel-comment"]');
+      if (cancelBtn) cancelBtn.addEventListener('click', function(){ local.editingComment = false; render(); });
+      pop.querySelector('[data-action="close"]').addEventListener('click', function(){ pop.remove(); });
+    }
+
+    render();
+  }
+
+  function renderStory(){
+    var story = currentStory();
+    var main = document.getElementById('mainContent');
+    if (!story){ main.innerHTML = '<p>Không có dữ liệu truyện.</p>'; return; }
+
+    var vocabHtml = story.vocab.map(function(v){
+      return '<span class="vocab-chip"><span class="w">' + v[0] + '</span>' +
+        '<span class="py">' + v[1] + '</span>' +
+        '<span class="mean">— ' + v[2] + '</span></span>';
+    }).join('');
+
+    var grammarHtml = story.grammar.map(function(g){ return '<li>' + g + '</li>'; }).join('');
+
+    var cnHtml = buildParagraphsHtml(story.sentences, 'cn');
+    var vnHtml = buildParagraphsHtml(story.sentences, 'vn');
+
+    var draftKey = 'hsk-user-translation::' + story.id;
+    var draftVal = storageGet(draftKey, '');
+
+    main.innerHTML =
+      '<div class="story-header">' +
+        '<div class="eyebrow">HSK ' + state.level + ' · Bài ' + (state.storyIndex+1) + ' / ' + currentStories().length + '</div>' +
+        '<h1>' + story.title_cn + '</h1>' +
+        '<p class="subtitle">' + story.title_vn + '</p>' +
+      '</div>' +
+      '<div class="story-header">' +
+        '<div class="panel-block">' +
+          '<h3>Từ vựng trọng tâm</h3>' +
+          '<div class="vocab-list">' + vocabHtml + '</div>' +
+        '</div>' +
+        '<div class="panel-block">' +
+          '<h3>Ngữ pháp sử dụng</h3>' +
+          '<ul class="grammar-list">' + grammarHtml + '</ul>' +
+        '</div>' +
+      '</div>' +
+      '<div class="toolbar">' +
+        '<button class="btn primary" id="toggleRefBtn">Xem bản dịch mẫu để đối chiếu</button>' +
+        '<button class="btn" id="reviewBtn">Review bản dịch của tôi</button>' +
+        '<button class="btn ghost" id="clearBtn">Xoá bản dịch của tôi</button>' +
+        (story.custom ? '<button class="btn ghost" id="delCustomBtn">Xoá truyện này khỏi kho</button>' : '') +
+      '</div>' +
+      '<div class="story-header">' +
+        '<div class="panel-block" id="coverageBlock"></div>' +
+      '</div>' +
+      '<div class="compare-wrap" id="compareWrap">' +
+        '<div class="compare-col cn-col"><h3>Nguyên văn (Tiếng Trung)</h3><div class="story-text cn">' + cnHtml + '</div></div>' +
+        '<div class="compare-col user-col"><h3>Bản dịch của bạn</h3><textarea class="user-textarea" id="userTranslation" placeholder="Tự dịch toàn bộ truyện sang tiếng Việt ở đây. Dịch xong, bấm &quot;Xem bản dịch mẫu để đối chiếu&quot; ở trên để so sánh.">' + escapeHtml(draftVal) + '</textarea><div class="user-review" id="userReview"></div></div>' +
+        '<div class="compare-col ref-col"><h3>Bản dịch mẫu</h3><div class="story-text vn">' + vnHtml + '</div></div>' +
+      '</div>' +
+      '<footer class="appfoot">Di chuột (hoặc chạm) vào một câu để câu tương ứng ở cột kia sáng lên. Bấm vào câu (ở nguyên văn hoặc bản dịch mẫu) để mở menu: xem giải thích ngữ pháp, tô vàng, gạch chân, hoặc thêm ghi chú.</footer>';
+
+    // hover sync-highlight between original and reference columns; click opens the annotation menu
+    main.querySelectorAll('.sent').forEach(function(el){
+      var idx = el.getAttribute('data-idx');
+      el.addEventListener('mouseenter', function(){
+        main.querySelectorAll('.sent[data-idx="' + idx + '"]').forEach(function(m){ m.classList.add('active'); });
+      });
+      el.addEventListener('mouseleave', function(){
+        main.querySelectorAll('.sent[data-idx="' + idx + '"]').forEach(function(m){ m.classList.remove('active'); });
+      });
+      el.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        showAnnotationPopover(this, story);
+      });
+    });
+
+    applyAnnotations(main, story);
+
+    document.getElementById('reviewBtn').addEventListener('click', function(){
+      var col = main.querySelector('.user-col');
+      var rv = document.getElementById('userReview');
+      var on = !col.classList.contains('reviewing');
+      col.classList.toggle('reviewing', on);
+      this.textContent = on ? 'Quay lại chỉnh sửa' : 'Review bản dịch của tôi';
+      if (!on){ closeAnyOpenPopover(); return; }
+      var text = document.getElementById('userTranslation').value;
+      if (!text.trim()){ rv.innerHTML = '<p class="review-hint">Bạn chưa viết bản dịch nào.</p>'; return; }
+      var html = '<p class="review-hint">Bấm vào câu để tô vàng, gạch chân hoặc ghi chú (lưu theo nội dung câu).</p>';
+      text.split(/\n+/).forEach(function(line){
+        var parts = line.match(/[^.!?…。！？]+[.!?…。！？"”」)]*/g) || [];
+        if (!parts.length) return;
+        html += '<p>' + parts.map(function(t){
+          t = t.trim(); if (!t) return '';
+          return '<span class="sent" data-col="user" data-idx="' + escapeHtml(t) + '">' + escapeHtml(t) + '</span>';
+        }).join(' ') + '</p>';
+      });
+      rv.innerHTML = html;
+      rv.querySelectorAll('.sent').forEach(function(el){
+        el.addEventListener('click', function(ev){ ev.stopPropagation(); showAnnotationPopover(this, story); });
+      });
+      applyAnnotations(main, story);
+    });
+
+    document.getElementById('userTranslation').addEventListener('input', function(){
+      storageSet(draftKey, this.value);
+      renderCoverage(story);
+    });
+
+    document.getElementById('toggleRefBtn').addEventListener('click', function(){
+      var wrap = document.getElementById('compareWrap');
+      wrap.classList.toggle('with-ref');
+      this.textContent = wrap.classList.contains('with-ref') ? 'Ẩn bản dịch mẫu' : 'Xem bản dịch mẫu để đối chiếu';
+    });
+
+    // sandboxed artifact frames refuse window.confirm, so this is a two-step
+    // inline confirm instead: first click arms it, second click within 4s clears.
+    var clearBtn = document.getElementById('clearBtn');
+    var clearArmed = false, clearTimer = null;
+    clearBtn.addEventListener('click', function(){
+      if (!clearArmed){
+        clearArmed = true;
+        clearBtn.textContent = 'Bấm lần nữa để xác nhận xoá';
+        clearBtn.classList.add('danger');
+        clearTimer = setTimeout(function(){
+          clearArmed = false;
+          clearBtn.textContent = 'Xoá bản dịch của tôi';
+          clearBtn.classList.remove('danger');
+        }, 4000);
+        return;
+      }
+      clearTimeout(clearTimer);
+      try{ localStorage.removeItem(draftKey); }catch(e){}
+      renderStory();
+    });
+
+    var delBtn = document.getElementById('delCustomBtn');
+    if (delBtn){
+      var delArmed = false, delTimer = null;
+      delBtn.addEventListener('click', function(){
+        if (!delArmed){
+          delArmed = true;
+          delBtn.textContent = 'Bấm lần nữa để xoá truyện này';
+          delBtn.classList.add('danger');
+          delTimer = setTimeout(function(){
+            delArmed = false;
+            delBtn.textContent = 'Xoá truyện này khỏi kho';
+            delBtn.classList.remove('danger');
+          }, 4000);
+          return;
+        }
+        clearTimeout(delTimer);
+        window.HSK_CUSTOM.deleteStory(story.id);
+        state.storyIndex = 0;
+        buildSidebar();
+        renderStory();
+      });
+    }
+
+    renderCoverage(story);
+  }
+
+  function escapeHtml(str){
+    return String(str)
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;');
+  }
+
+  // close the annotation popover on any click outside it (attached once,
+  // survives renderStory() re-rendering #mainContent)
+  document.addEventListener('click', function(e){
+    var pop = document.querySelector('.sent-popover');
+    if (!pop) return;
+    if (pop.contains(e.target)) return;
+    if (e.target.classList && e.target.classList.contains('sent')) return;
+    pop.remove();
+  });
+
+  // cầu nối cho custom_ui.js: làm mới giao diện sau khi thêm / xoá nội dung
+  window.HSK_APP = {
+    refresh: function(){
+      var n = currentStories().length;
+      if (state.storyIndex >= n) state.storyIndex = Math.max(0, n - 1);
+      buildSidebar();
+      renderStory();
+    },
+    goTo: function(level, id){
+      state.level = level;
+      var ix = 0;
+      currentStories().forEach(function(s, i){ if (s.id === id) ix = i; });
+      state.storyIndex = ix;
+      storageSet('hsk-last-level', level);
+      buildLevelTabs();
+      buildSidebar();
+      renderStory();
+    }
+  };
+
+  // init
+  var savedLevel = storageGet('hsk-last-level', 1);
+  state.level = (savedLevel>=1 && savedLevel<=5) ? savedLevel : 1;
+  buildLevelTabs();
+  buildSidebar();
+  renderStory();
+})();
+</script>
+</body>
+</html>

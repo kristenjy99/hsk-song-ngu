@@ -1,0 +1,7 @@
+﻿// 词 | pinyin | nghĩa | cấp (cột cấp không bắt buộc)
+// Có thể dán trực tiếp từ bảng Word / Excel (các cột cách nhau bằng tab) hoặc file .csv.
+同事 | tóngshì | đồng nghiệp | 1
+早上 | zǎoshang | buổi sáng | 1
+经验 | jīngyàn | kinh nghiệm | 3
+// Chỉ có 2 cột (词 | nghĩa) cũng được, pinyin để trống:
+应该 | nên, cần phải

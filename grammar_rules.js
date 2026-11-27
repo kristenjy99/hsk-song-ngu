@@ -1,0 +1,72 @@
+(function(root){
+var R=[
+// [level, name, regex, giải thích]
+[1,"是 (câu phán đoán)",/是/,"A 是 B: A là B. Phủ định dùng 不是."],
+[1,"有 / 没有",/有|没有/,"有 = có, 没有 = không có. Phủ định của 有 luôn là 没有 (không dùng 不有)."],
+[1,"吗 (câu hỏi)",/吗[？?]/,"Thêm 吗 cuối câu trần thuật để tạo câu hỏi có/không."],
+[1,"呢 (hỏi lại)",/呢[？?]?/,"Danh từ + 呢? = còn ... thì sao?; cũng dùng để nhấn mạnh trạng thái đang diễn ra."],
+[1,"的 (sở hữu / định ngữ)",/的/,"Định ngữ + 的 + danh từ: 我的书 (sách của tôi), 好看的衣服 (bộ đồ đẹp)."],
+[1,"很 + tính từ",/很[^\s，。]/,"Tính từ làm vị ngữ thường đi với 很 (很好), không dùng 是 trước tính từ."],
+[1,"不 / 没 (phủ định)",/不|没/,"不 phủ định thói quen/ý muốn/hiện tại; 没 phủ định hành động đã xảy ra hoặc 有."],
+[1,"想 / 会 / 能 / 可以 (động từ năng nguyện)",/想|会|能|可以/,"Đứng trước động từ chính: 想 = muốn, 会 = biết (học được)/sẽ, 能 = có khả năng/điều kiện cho phép, 可以 = được phép."],
+[1,"在 (giới từ chỉ nơi chốn)",/在[^\s，。]{1,4}(吃|做|看|工作|学习|玩|等|睡|买)/,"在 + nơi chốn + động từ: làm gì ở đâu."],
+[1,"了 (hoàn thành / thay đổi)",/了/,"了 sau động từ: hành động hoàn thành; 了 cuối câu: tình huống mới/thay đổi."],
+[1,"都 / 也 (phó từ)",/都|也/,"都 = đều, 也 = cũng; đứng trước động từ/tính từ."],
+[1,"和 (liên từ)",/和/,"A 和 B: A và B (nối danh từ)."],
+[1,"疑问代词",/什么|谁|几|多少|怎么样|哪儿|哪里|为什么|怎么/,"Từ để hỏi đứng đúng vị trí của thành phần cần hỏi, không đảo lên đầu câu."],
+[2,"还是 (hỏi lựa chọn)",/还是/,"A 还是 B?: A hay là B? (dùng trong câu hỏi)."],
+[2,"比 (so sánh hơn)",/比/,"A 比 B + tính từ: A hơn B. Không dùng 很 trước tính từ; có thể thêm 一点儿/得多."],
+[2,"过 (từng)",/[^\s，。]过[^\s，。去来]/,"Động từ + 过: đã từng trải qua; phủ định: 没(有)+V+过."],
+[2,"正在 / 在 + V (đang)",/正在|正|在(?![^\s，。]{1,4}(吃|做|看|工作|学习|玩|等|睡|买))[吃做看写说学听玩读]/,"正在/在 + V (+ 呢): hành động đang diễn ra."],
+[2,"要……了 / 快……了",/(要|快要|就要|快)[^，。]{1,8}了/,"Sắp sửa xảy ra: 要/快/就要 + V + 了."],
+[2,"因为……所以……",/因为|所以/,"因为 + nguyên nhân, 所以 + kết quả (có thể dùng một trong hai)."],
+[2,"但是 / 可是",/但是|可是|不过|但/,"Nối hai vế đối lập: nhưng."],
+[2,"一下 / 一点儿",/一下|一点儿|有点儿/,"V + 一下: làm thử, làm chút; 一点儿 sau tính từ/động từ: một chút; 有点儿 + tính từ thường mang sắc thái không hài lòng."],
+[2,"就 (phó từ)",/就(?!是)/,"就: ngay, liền; hoặc nhấn mạnh sự việc diễn ra sớm/nhanh/chắc chắn."],
+[2,"别 / 不要 (cầm đoán)",/别(?!人)|不要/,"别/不要 + V: đừng ...; dùng trong câu cầu khiến."],
+[2,"离 / 从……到",/离|从[^，。]{1,6}到/,"A 离 B + khoảng cách; 从 A 到 B: từ A đến B."],
+[2,"给 / 对 (giới từ)",/给[^\s，。]{1,3}(打|发|做|写|买|讲|说|看)|对(?!不起|啊|吧|的|了)[^\s，。]{1,4}(说|来说|很|好|有|感|不)/,"给 + người + V: làm gì cho ai; 对 + người + V: hướng về/đối với ai."],
+[2,"V + 得 (bổ ngữ trạng thái)",/[^\s，。]得[^\s，。]/,"V + 得 + tính từ: mô tả mức độ, cách thức hành động (跑得快). Nếu có tân ngữ: lặp động từ (说汉语说得好)."],
+[3,"把 (câu chữ 把)",/把/,"S + 把 + O + V + thành phần khác: xử lý/tác động lên tân ngữ xác định, kết quả phải có (了/在/给/bổ ngữ)."],
+[3,"被 (câu bị động)",/被/,"O + 被 + (người) + V + thành phần khác: bị/được làm gì."],
+[3,"虽然……但是……",/虽然|虽/,"虽然 A, 但是 B: tuy A nhưng B (không dùng cùng 'nhưng' bị thiếu vế sau)."],
+[3,"如果……就……",/如果|要是|假如/,"如果 A, 就 B: nếu A thì B."],
+[3,"一边……一边……",/一边/,"Hai hành động diễn ra đồng thời."],
+[3,"V + 着",/[^\s，。]着/,"V + 着: trạng thái kéo dài/tư thế đang duy trì."],
+[3,"越来越 / 越……越……",/越来越|越[^，。]{1,6}越/,"越来越 + adj: ngày càng; 越 A 越 B: càng A càng B."],
+[3,"不但……而且……",/不但|而且/,"不但 A, 而且 B: không những A mà còn B."],
+[3,"趋向补语",/(起|下|出|进|回|过|上)(来|去)/,"V + 来/去 (+ hướng): chỉ phương hướng của hành động (出来, 回去, 起来...)."],
+[3,"才 (phó từ)",/才/,"才: mãi mới/chỉ mới; nhấn mạnh muộn, ít hoặc khó khăn."],
+[3,"使 / 让 / 叫 (câu kiêm ngữ)",/使|让|叫(?!(大|小|阿|做|作)?[\u4e00-\u9fa5]{0,3}[，。]|做)/,"S + 让/叫/使 + người + V: khiến/bảo ai làm gì."],
+[3,"又……又……",/又[^，。]{1,4}又/,"又 A 又 B: vừa A vừa B."],
+[3,"了 + bổ ngữ kết quả",/(完|好|到|见|懂|错|清楚|干净)了?/,"Bổ ngữ kết quả đứng ngay sau động từ: 做完, 听懂, 找到..."],
+[4,"只有……才……",/只有/,"只有 A 才 B: chỉ có A mới B (điều kiện duy nhất)."],
+[4,"只要……就……",/只要/,"只要 A 就 B: chỉ cần A là B (điều kiện đủ)."],
+[4,"连……都/也……",/连/,"连 A 都 B: ngay cả A cũng B (nhấn mạnh)."],
+[4,"除了……(以外)",/除了/,"除了 A (以外), 还/也 ...: ngoài A còn ...; 除了 A 都...: trừ A ra đều ..."],
+[4,"不仅……而且……",/不仅/,"Gần nghĩa 不但, trang trọng hơn."],
+[4,"否则 / 不然",/否则|不然/,"Nếu không thì ... (nêu hậu quả của điều ngược lại)."],
+[4,"对……来说",/对[^，。]{1,6}来说/,"对 A 来说: đối với A mà nói."],
+[4,"既然……就……",/既然/,"既然 A, 就 B: đã A rồi thì B."],
+[4,"V + 起来 (cảm nhận) / 下去",/起来|下去/,"起来: bắt đầu/ nhận xét theo cảm nhận; 下去: tiếp tục."],
+[4,"关于 / 通过 / 按照",/关于|通过|按照/,"Giới từ: về / thông qua / dựa theo."],
+[4,"结果 / 其实 / 果然",/结果|果然/,"Phó từ/liên từ liên kết ý trong đoạn văn: kết quả là / thực ra / quả nhiên."],
+[5,"即使……也……",/即使|就算|哪怕/,"即使 A, 也 B: dù A thì cũng B (giả thiết nhượng bộ)."],
+[5,"无论/不管……都……",/无论|不管/,"无论 A, 都 B: dù A thế nào thì cũng B (bất kể)."],
+[5,"尽管……但是/可是……",/尽管/,"尽管 A, 但 B: mặc dù A nhưng B (sự thật đã xảy ra)."],
+[5,"随着",/随着/,"随着 + sự việc: cùng với sự ... (nêu bối cảnh biến đổi)."],
+[5,"由于 / 因此 / 从而",/由于|因此|从而/,"Liên từ trang trọng chỉ nguyên nhân – kết quả."],
+[5,"竟然 / 居然 / 反而 / 难道",/竟然|居然|反而|难道/,"Phó từ biểu cảm: không ngờ / ngược lại / chẳng lẽ."],
+[5,"于是 / 然而 / 何况 / 以便",/于是|然而|何况|以便/,"Liên từ nối ý cấp cao: thế là / tuy nhiên / huống chi / để tiện."],
+[5,"之所以……是因为……",/之所以/,"Nhấn mạnh kết quả trước, nguyên nhân sau."],
+[5,"与其……不如……",/与其/,"与其 A 不如 B: thà B còn hơn A."],
+[5,"A 是 A, ……",/(\S{1,3})是\1/,"Mẫu nhượng bộ: A thì đúng là A (nhưng...)."]
+];
+function analyze(cn){
+  var out=[];
+  R.forEach(function(r){ if(r[2].test(cn)) out.push({lvl:r[0],name:r[1],exp:r[3]}); });
+  return out;
+}
+var api={rules:R,analyze:analyze};
+if(typeof module!=="undefined") module.exports=api; else root.HSK_GRAMMAR=api;
+})(this);
